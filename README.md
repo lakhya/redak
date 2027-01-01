@@ -5,7 +5,6 @@ Published by **LAKHYA** • Licensed under **AGPL-3.0-or-later**.
 
 ## Features
 - True destructive content-stream redaction with editable move/resize boxes and custom fill colors
-- Continuous scrollable multi-page viewer with editable page number (`X / Y`), editable zoom `%`, and `Ctrl + Mouse Wheel` zoom
 - Manual text search (with Prev/Next & **Redact Matches**) and Auto-Find PII presets (email, phone, credit card, IPv4, dates)
 - Visual drag-to-crop (move/resize handles, live cropped preview), page rotate, and **Delete Page** with **Undo / Redo**
 - Set & Remove **AES-256** PDF password protection (persistent password prompt on open)
