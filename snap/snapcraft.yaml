@@ -1,0 +1,147 @@
+name: redak
+title: Redak - PDF Redaction Tool
+version: '2.0.0'
+license: AGPL-3.0-or-later
+website: https://github.com/lakhya/redak
+source-code: https://github.com/lakhya/redak
+issues: https://github.com/lakhya/redak/issues
+summary: Offline PDF redaction tool
+description: |
+  Redak is a fast, 100% local, open-source PDF redaction desktop app powered by Rust, GTK4, libadwaita, and MuPDF. Redak permanently strips covered text, overlapped image pixels, metadata, XMP streams, comments, bookmarks, attachments, and revision history.
+
+  Features:
+  - True content-stream redaction with editable move/resize boxes and custom fill colors
+  - Continuous scrollable multi-page view with editable page number & zoom (Ctrl + Wheel)
+  - Manual text search & Auto-Find PII presets (email, phone, credit card, IPv4, dates)
+  - Interactive visual Crop (move/resize, live preview), Rotate, and Delete Page with Undo/Redo
+  - Set & Remove AES-256 PDF password protection
+  - Built-in Leak Audit verifying exported PDF bytes
+  - Strictly offline: zero network access requested
+
+base: core26
+grade: stable
+confinement: strict
+assumes:
+  - snapd2.43
+
+platforms:
+  amd64:
+
+layout:
+  /usr/lib/x86_64-linux-gnu/webkit2gtk-4.1:
+    bind: $SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1
+  /usr/lib/x86_64-linux-gnu/libproxy:
+    bind: $SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/libproxy
+  /usr/share/xml/iso-codes:
+    bind: $SNAP/gnome-platform/usr/share/xml/iso-codes
+  /usr/lib/x86_64-linux-gnu/webkitgtk-6.0:
+    bind: $SNAP/gnome-platform/usr/lib/x86_64-linux-gnu/webkitgtk-6.0
+  /usr/libexec/glycin-loaders:
+    bind: $SNAP/gnome-platform/usr/libexec/glycin-loaders
+
+environment:
+  SNAP_DESKTOP_RUNTIME: $SNAP/gnome-platform
+  GTK_USE_PORTAL: '1'
+
+hooks:
+  configure:
+    command-chain:
+      - snap/command-chain/hooks-configure-fonts
+    plugs:
+      - desktop
+
+plugs:
+  gpu-2604:
+    interface: content
+    target: $SNAP/gpu-2604
+    default-provider: mesa-2604
+  desktop:
+    mount-host-font-cache: false
+  gtk-3-themes:
+    interface: content
+    target: $SNAP/data-dir/themes
+    default-provider: gtk-common-themes
+  icon-themes:
+    interface: content
+    target: $SNAP/data-dir/icons
+    default-provider: gtk-common-themes
+  sound-themes:
+    interface: content
+    target: $SNAP/data-dir/sounds
+    default-provider: gtk-common-themes
+  gnome-core26:
+    interface: content
+    target: $SNAP/gnome-platform
+    default-provider: gnome-core26
+
+apps:
+  redak:
+    command: bin/redak-gtk
+    plugs:
+      - desktop
+      - desktop-legacy
+      - opengl
+      - wayland
+      - x11
+      - home
+      - removable-media
+    command-chain:
+      - snap/command-chain/gpu-2604-wrapper
+      - snap/command-chain/desktop-launch
+
+parts:
+  redak:
+    plugin: nil
+    source: target/release
+    override-build: |
+      install -Dm755 "$CRAFT_PART_SRC/redak-gtk" "$CRAFT_PART_INSTALL/bin/redak-gtk"
+    build-environment:
+      - SNAPCRAFT_GNOME_SDK: /snap/gnome-core26-sdk/current/
+      - PATH: /snap/gnome-core26-sdk/current/usr/bin${PATH:+:$PATH}
+      - XDG_DATA_DIRS: $CRAFT_STAGE/usr/share:/snap/gnome-core26-sdk/current/usr/share:/usr/share${XDG_DATA_DIRS:+:$XDG_DATA_DIRS}
+      - LD_LIBRARY_PATH: /snap/gnome-core26-sdk/current/lib/x86_64-linux-gnu:/snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu:/snap/gnome-core26-sdk/current/usr/lib:/snap/gnome-core26-sdk/current/usr/lib/vala-current:/snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu/pulseaudio${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
+      - PKG_CONFIG_PATH: /snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu/pkgconfig:/snap/gnome-core26-sdk/current/usr/lib/pkgconfig:/snap/gnome-core26-sdk/current/usr/share/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+      - GETTEXTDATADIRS: /snap/gnome-core26-sdk/current/usr/share/gettext-current${GETTEXTDATADIRS:+:$GETTEXTDATADIRS}
+      - GDK_PIXBUF_MODULE_FILE: /snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu/gdk-pixbuf-current/loaders.cache
+      - ACLOCAL_PATH: /snap/gnome-core26-sdk/current/usr/share/aclocal${ACLOCAL_PATH:+:$ACLOCAL_PATH}
+      - PYTHONPATH: /snap/gnome-core26-sdk/current/usr/lib/python3.10:/snap/gnome-core26-sdk/current/usr/lib/python3/dist-packages:/snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu/gobject-introspection${PYTHONPATH:+:$PYTHONPATH}
+      - GI_TYPELIB_PATH: /snap/gnome-core26-sdk/current/usr/lib/girepository-1.0:/snap/gnome-core26-sdk/current/usr/lib/x86_64-linux-gnu/girepository-1.0${GI_TYPELIB_PATH:+:$GI_TYPELIB_PATH}
+      - CMAKE_PREFIX_PATH: $CRAFT_STAGE/usr:/snap/gnome-core26-sdk/current/usr${CMAKE_PREFIX_PATH:+:$CMAKE_PREFIX_PATH}
+
+  gnome-gpu-wrapper:
+    source: /snap/snapcraft/current/share/snapcraft/extensions/gpu/command-chain
+    plugin: make
+    make-parameters:
+      - GPU_INTERFACE=gpu-2604
+
+  gnome-gpu-cleanup:
+    after:
+      - redak
+    source: https://github.com/canonical/gpu-snap.git
+    plugin: nil
+    override-prime: |
+      craftctl default
+      ${CRAFT_PART_SRC}/bin/gpu-2604-cleanup mesa-2604
+
+  # Workaround for Snapcraft 9.3.0 bug where extensions/desktop/command-chain/Makefile
+  # omits a no-op default target, causing bare `make` to fail on /snap/command-chain.
+  gnome-sdk:
+    source: /snap/snapcraft/current/share/snapcraft/extensions/desktop/command-chain
+    plugin: nil
+    build-snaps:
+      - gnome-core26-sdk
+    override-build: |
+      make -C "$CRAFT_PART_SRC" install DESTDIR="$CRAFT_PART_INSTALL"
+
+  gnome-cleanup:
+    after:
+      - redak
+    plugin: nil
+    build-snaps:
+      - gnome-core26-sdk
+      - gtk-common-themes
+    override-prime: |
+      set -eu
+      for snap in "gnome-core26-sdk" "gtk-common-themes"; do
+        cd "/snap/$snap/current" && find . -type f,l \( -name "*.so.*" -o -name "*.so" \) -exec rm -f "$CRAFT_PRIME/{}" \;
+      done

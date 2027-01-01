@@ -1,0 +1,11 @@
+[package]
+name = "redak-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+
+[dependencies]
+mupdf = { version = "0.8.0", default-features = false, features = ["base14-fonts"] }
+regex = "1"
+thiserror = "2"

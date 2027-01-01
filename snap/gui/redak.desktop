@@ -1,0 +1,10 @@
+[Desktop Entry]
+Name=Redak
+Comment=Offline PDF redaction tool
+Exec=redak
+Icon=${SNAP}/meta/gui/redak.png
+Terminal=false
+Type=Application
+Categories=Utility;
+MimeType=application/pdf;
+StartupWMClass=org.lakhya.redak-gtk
