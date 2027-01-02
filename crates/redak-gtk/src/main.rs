@@ -776,11 +776,7 @@ fn rgb_to_rgba(c: [f32; 3]) -> gdk::RGBA {
 }
 
 fn main() -> glib::ExitCode {
-    // NON_UNIQUE skips D-Bus name ownership, which strict Snap AppArmor denies without a dbus slot.
-    let app = adw::Application::builder()
-        .application_id(APP_ID)
-        .flags(gtk4::gio::ApplicationFlags::NON_UNIQUE)
-        .build();
+    let app = adw::Application::builder().application_id(APP_ID).build();
     app.connect_activate(build_ui);
     app.run()
 }
