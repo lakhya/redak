@@ -15,6 +15,7 @@ use redak_core::{
 };
 
 const MAX_UNDO: usize = 50;
+const BUILD_NUMBER: &str = "2000";
 
 const SWATCH_COLORS: &[(&str, [f32; 3])] = &[
     ("Black", [0.0, 0.0, 0.0]),
@@ -1402,8 +1403,9 @@ impl eframe::App for RedakWinApp {
                             ui.add_space(8.0);
                             ui.label(
                                 RichText::new(format!(
-                                    "v{} • Published by LAKHYA • AGPL-3.0",
-                                    env!("CARGO_PKG_VERSION")
+                                    "v{} (Build {}) • Published by LAKHYA • AGPL-3.0",
+                                    env!("CARGO_PKG_VERSION"),
+                                    BUILD_NUMBER
                                 ))
                                 .size(12.0)
                                 .color(Color32::GRAY),

@@ -15,6 +15,7 @@ use redak_core::{
 };
 
 const APP_ID: &str = "org.lakhya.redak-gtk";
+const BUILD_NUMBER: &str = "2000";
 
 const SWATCH_COLORS: &[(&str, [f32; 3], &str)] = &[
     ("Black", [0.0, 0.0, 0.0], "#000000"),
@@ -1001,8 +1002,9 @@ fn build_ui(app: &adw::Application) {
 
     let home_pub = gtk4::Label::builder()
         .label(format!(
-            "v{} • Published by LAKHYA • AGPL-3.0",
-            env!("CARGO_PKG_VERSION")
+            "v{} (Build {}) • Published by LAKHYA • AGPL-3.0",
+            env!("CARGO_PKG_VERSION"),
+            BUILD_NUMBER
         ))
         .css_classes(["dim-label", "caption"])
         .halign(gtk4::Align::Center)
