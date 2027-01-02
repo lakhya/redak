@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/redak-core",
     "crates/redak-gtk",
+    "crates/redak-win",
 ]
 
 [workspace.package]
