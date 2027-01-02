@@ -2769,7 +2769,7 @@ dependencies = [
 
 [[package]]
 name = "redak-core"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "mupdf",
  "regex",
@@ -2778,7 +2778,7 @@ dependencies = [
 
 [[package]]
 name = "redak-gtk"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "gtk4",
  "libadwaita",
@@ -2787,7 +2787,7 @@ dependencies = [
 
 [[package]]
 name = "redak-win"
-version = "2.0.0"
+version = "2.0.1"
 dependencies = [
  "eframe",
  "redak-core",
