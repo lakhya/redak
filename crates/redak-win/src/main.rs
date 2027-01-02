@@ -1401,9 +1401,12 @@ impl eframe::App for RedakWinApp {
                             draw_home_hero(ui, self.dark_mode);
                             ui.add_space(8.0);
                             ui.label(
-                                RichText::new("Published by LAKHYA • AGPL-3.0")
-                                    .size(12.0)
-                                    .color(Color32::GRAY),
+                                RichText::new(format!(
+                                    "v{} • Published by LAKHYA • AGPL-3.0",
+                                    env!("CARGO_PKG_VERSION")
+                                ))
+                                .size(12.0)
+                                .color(Color32::GRAY),
                             );
                         });
                     });

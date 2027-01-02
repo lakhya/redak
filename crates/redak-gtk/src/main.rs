@@ -785,7 +785,51 @@ fn main() -> glib::ExitCode {
     app.run()
 }
 
+fn register_bundled_icons() {
+    const ICONS: &[(&str, &[u8])] = &[
+        ("redak-changes-allow-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-changes-allow-symbolic.svg")),
+        ("redak-changes-prevent-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-changes-prevent-symbolic.svg")),
+        ("redak-document-open-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-document-open-symbolic.svg")),
+        ("redak-edit-cut-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-edit-cut-symbolic.svg")),
+        ("redak-edit-redo-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-edit-redo-symbolic.svg")),
+        ("redak-edit-undo-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-edit-undo-symbolic.svg")),
+        ("redak-go-down-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-go-down-symbolic.svg")),
+        ("redak-go-next-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-go-next-symbolic.svg")),
+        ("redak-go-previous-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-go-previous-symbolic.svg")),
+        ("redak-go-up-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-go-up-symbolic.svg")),
+        ("redak-object-rotate-left-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-object-rotate-left-symbolic.svg")),
+        ("redak-object-rotate-right-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-object-rotate-right-symbolic.svg")),
+        ("redak-system-search-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-system-search-symbolic.svg")),
+        ("redak-user-trash-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-user-trash-symbolic.svg")),
+        ("redak-weather-clear-night-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-weather-clear-night-symbolic.svg")),
+        ("redak-weather-clear-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-weather-clear-symbolic.svg")),
+        ("redak-window-close-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-window-close-symbolic.svg")),
+        ("redak-zoom-in-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-zoom-in-symbolic.svg")),
+        ("redak-zoom-out-symbolic.svg", include_bytes!("../assets/icons/hicolor/scalable/actions/redak-zoom-out-symbolic.svg")),
+    ];
+
+    let root = glib::user_cache_dir().join("redak-icons-v1");
+    let themed = root.join("hicolor/scalable/actions");
+    if std::fs::create_dir_all(&themed).is_ok() {
+        for &(name, bytes) in ICONS {
+            let p_themed = themed.join(name);
+            if !p_themed.exists() {
+                let _ = std::fs::write(&p_themed, bytes);
+            }
+            let p_flat = root.join(name);
+            if !p_flat.exists() {
+                let _ = std::fs::write(&p_flat, bytes);
+            }
+        }
+        if let Some(display) = gdk::Display::default() {
+            let theme = gtk4::IconTheme::for_display(&display);
+            theme.add_search_path(&root);
+        }
+    }
+}
+
 fn build_ui(app: &adw::Application) {
+    register_bundled_icons();
     load_css();
 
     // White / light default theme
@@ -809,11 +853,11 @@ fn build_ui(app: &adw::Application) {
 
     // Header buttons
     let open_btn = gtk4::Button::builder()
-        .icon_name("document-open-symbolic")
+        .icon_name("redak-document-open-symbolic")
         .tooltip_text("Open PDF")
         .build();
     let close_btn = gtk4::Button::builder()
-        .icon_name("window-close-symbolic")
+        .icon_name("redak-window-close-symbolic")
         .tooltip_text("Close PDF")
         .visible(false)
         .build();
@@ -822,34 +866,34 @@ fn build_ui(app: &adw::Application) {
         .visible(false)
         .build();
     let crop_btn = gtk4::ToggleButton::builder()
-        .icon_name("edit-cut-symbolic")
+        .icon_name("redak-edit-cut-symbolic")
         .tooltip_text("Crop")
         .visible(false)
         .build();
     let rotate_btn = gtk4::ToggleButton::builder()
-        .icon_name("object-rotate-right-symbolic")
+        .icon_name("redak-object-rotate-right-symbolic")
         .tooltip_text("Rotate")
         .visible(false)
         .build();
     let undo_btn = gtk4::Button::builder()
-        .icon_name("edit-undo-symbolic")
+        .icon_name("redak-edit-undo-symbolic")
         .tooltip_text("Undo (Ctrl+Z)")
         .sensitive(false)
         .visible(false)
         .build();
     let redo_btn = gtk4::Button::builder()
-        .icon_name("edit-redo-symbolic")
+        .icon_name("redak-edit-redo-symbolic")
         .tooltip_text("Redo (Ctrl+Shift+Z)")
         .sensitive(false)
         .visible(false)
         .build();
     let pii_btn = gtk4::MenuButton::builder()
-        .icon_name("system-search-symbolic")
+        .icon_name("redak-system-search-symbolic")
         .tooltip_text("Search & PII")
         .visible(false)
         .build();
     let lock_btn = gtk4::Button::builder()
-        .icon_name("changes-allow-symbolic")
+        .icon_name("redak-changes-allow-symbolic")
         .tooltip_text("Set password")
         .visible(false)
         .build();
@@ -859,7 +903,7 @@ fn build_ui(app: &adw::Application) {
         .visible(false)
         .build();
     let theme_btn = gtk4::Button::builder()
-        .icon_name("weather-clear-night-symbolic")
+        .icon_name("redak-weather-clear-night-symbolic")
         .tooltip_text("Theme")
         .build();
 
@@ -956,7 +1000,10 @@ fn build_ui(app: &adw::Application) {
     }
 
     let home_pub = gtk4::Label::builder()
-        .label("Published by LAKHYA • AGPL-3.0")
+        .label(format!(
+            "v{} • Published by LAKHYA • AGPL-3.0",
+            env!("CARGO_PKG_VERSION")
+        ))
         .css_classes(["dim-label", "caption"])
         .halign(gtk4::Align::Center)
         .margin_bottom(12)
@@ -1010,7 +1057,7 @@ fn build_ui(app: &adw::Application) {
         .build();
 
     let prev_btn = gtk4::Button::builder()
-        .icon_name("go-previous-symbolic")
+        .icon_name("redak-go-previous-symbolic")
         .tooltip_text("Previous page")
         .build();
     let page_lbl = gtk4::Label::builder()
@@ -1034,14 +1081,14 @@ fn build_ui(app: &adw::Application) {
     page_stack.set_visible_child_name("view");
 
     let next_btn = gtk4::Button::builder()
-        .icon_name("go-next-symbolic")
+        .icon_name("redak-go-next-symbolic")
         .tooltip_text("Next page")
         .build();
     let del_page_box = gtk4::Box::builder()
         .orientation(gtk4::Orientation::Horizontal)
         .spacing(4)
         .build();
-    del_page_box.append(&gtk4::Image::from_icon_name("user-trash-symbolic"));
+    del_page_box.append(&gtk4::Image::from_icon_name("redak-user-trash-symbolic"));
     del_page_box.append(&gtk4::Label::new(Some("Delete Page")));
     let del_page_btn = gtk4::Button::builder()
         .child(&del_page_box)
@@ -1049,7 +1096,7 @@ fn build_ui(app: &adw::Application) {
         .sensitive(false)
         .build();
     let zoom_out_btn = gtk4::Button::builder()
-        .icon_name("zoom-out-symbolic")
+        .icon_name("redak-zoom-out-symbolic")
         .tooltip_text("Zoom out (Ctrl + Wheel)")
         .build();
     let zoom_lbl = gtk4::Label::builder()
@@ -1073,7 +1120,7 @@ fn build_ui(app: &adw::Application) {
     zoom_stack.set_visible_child_name("view");
 
     let zoom_in_btn = gtk4::Button::builder()
-        .icon_name("zoom-in-symbolic")
+        .icon_name("redak-zoom-in-symbolic")
         .tooltip_text("Zoom in (Ctrl + Wheel)")
         .build();
 
@@ -1121,7 +1168,7 @@ fn build_ui(app: &adw::Application) {
         .tooltip_text("Custom color")
         .build();
     let redact_del_btn = gtk4::Button::builder()
-        .icon_name("user-trash-symbolic")
+        .icon_name("redak-user-trash-symbolic")
         .tooltip_text("Delete selected (Del)")
         .sensitive(false)
         .build();
@@ -1192,11 +1239,11 @@ fn build_ui(app: &adw::Application) {
     rot_scope_box.append(&rot_page_tog);
     rot_scope_box.append(&rot_all_tog);
     let rot_left_btn = gtk4::Button::builder()
-        .icon_name("object-rotate-left-symbolic")
+        .icon_name("redak-object-rotate-left-symbolic")
         .tooltip_text("Rotate left 90°")
         .build();
     let rot_right_btn = gtk4::Button::builder()
-        .icon_name("object-rotate-right-symbolic")
+        .icon_name("redak-object-rotate-right-symbolic")
         .tooltip_text("Rotate right 90°")
         .build();
     let rot_180_btn = gtk4::Button::with_label("180°");
@@ -1353,10 +1400,10 @@ fn build_ui(app: &adw::Application) {
             redo_btn.set_sensitive(can_redo);
             del_page_btn.set_sensitive(count > 1);
             if protected {
-                lock_btn.set_icon_name("changes-prevent-symbolic");
+                lock_btn.set_icon_name("redak-changes-prevent-symbolic");
                 lock_btn.set_tooltip_text(Some("Password protected (click to change or remove)"));
             } else {
-                lock_btn.set_icon_name("changes-allow-symbolic");
+                lock_btn.set_icon_name("redak-changes-allow-symbolic");
                 lock_btn.set_tooltip_text(Some("Set password"));
             }
 
@@ -2161,12 +2208,12 @@ fn build_ui(app: &adw::Application) {
         .spacing(6)
         .build();
     let search_prev_btn = gtk4::Button::builder()
-        .icon_name("go-up-symbolic")
+        .icon_name("redak-go-up-symbolic")
         .tooltip_text("Previous match")
         .sensitive(false)
         .build();
     let search_next_btn = gtk4::Button::builder()
-        .icon_name("go-down-symbolic")
+        .icon_name("redak-go-down-symbolic")
         .tooltip_text("Next match")
         .sensitive(false)
         .build();
@@ -3016,13 +3063,13 @@ fn build_ui(app: &adw::Application) {
                 scroller.remove_css_class("pdf-desk-dark");
                 scroller.add_css_class("pdf-desk");
                 home_box.remove_css_class("home-canvas-dark");
-                btn.set_icon_name("weather-clear-night-symbolic");
+                btn.set_icon_name("redak-weather-clear-night-symbolic");
             } else {
                 mgr.set_color_scheme(adw::ColorScheme::PreferDark);
                 scroller.remove_css_class("pdf-desk");
                 scroller.add_css_class("pdf-desk-dark");
                 home_box.add_css_class("home-canvas-dark");
-                btn.set_icon_name("weather-clear-symbolic");
+                btn.set_icon_name("redak-weather-clear-symbolic");
             }
             hero_area.queue_draw();
         });
