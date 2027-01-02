@@ -74,17 +74,9 @@ plugs:
     target: $SNAP/gnome-platform
     default-provider: gnome-core26
 
-slots:
-  redak-dbus:
-    interface: dbus
-    bus: session
-    name: org.lakhya.redak-gtk
-
 apps:
   redak:
     command: bin/redak-gtk
-    slots:
-      - redak-dbus
     plugs:
       - desktop
       - desktop-legacy
